@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La nostra isola, energia sostenibile</title>
+<meta name="claude:search" content="Modello 3D di un’isola immaginaria con fonti rinnovabili, accumulo e mobilità sostenibile. Si ruota, si ingrandisce e si scelgono le parti per leggere la spiegazione.">
+<style>
+:root{box-sizing:border-box;--bg:#eef6f7;--ink:#12343b;--on:#12343b;--ontx:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f252b;--ink:#e4f2f3;--on:#e4f2f3;--ontx:#0f252b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f252b;--ink:#e4f2f3;--on:#e4f2f3;--ontx:#0f252b}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column}
+header,footer{padding:10px 14px}
+h1{margin:0;font-size:1.3rem}
+#v{flex:1;min-height:200px;touch-action:none;cursor:grab;overflow:hidden}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:6px;padding:5px 10px;margin:0 4px 6px 0;cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
+p{margin:4px 0 0;max-width:75ch}
+</style></head><body>
+<header><h1>La nostra isola</h1>Trascina per ruotare, usa la rotella o due dita per ingrandire.</header>
+<div id="v"></div>
+<footer><div id="b"></div><p id="t" aria-live="polite"></p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const V=document.getElementById('v'),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,1,500),R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));V.appendChild(R.domElement);
+S.add(new THREE.HemisphereLight(0xdfefff,0x55604a,.75));const L=new THREE.DirectionalLight(0xfff1d6,.9);L.position.set(-30,35,20);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-45,right:45,top:45,bottom:-45});L.shadow.bias=-.002;S.add(L);R.shadowMap.enabled=true;
+const G=(x,z,a,b,v)=>a*Math.exp(-((x-b[0])**2+(z-b[1])**2)/v);
+const N=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,k=z-j,h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},u=f*f*(3-2*f),w=k*k*(3-2*k),l=(a,b,t)=>a+(b-a)*t;return l(l(h(i,j),h(i+1,j),u),l(h(i,j+1),h(i+1,j+1),u),w)-.5};
+function H(x,z){const t=Math.atan2(z,x),R0=27*(1+.06*Math.sin(3*t)+.04*Math.cos(5*t)+.03*Math.sin(7*t)),in_=R0-Math.hypot(x,z)+N(x*.35,z*.35)*2.5+N(x*1.1,z*1.1)*.8;
+if(in_<0)return -1;return Math.min(1,in_/4)*1.6-.2+G(x,z,9,[-11,-10],35)+G(x,z,5.5,[15,4],20)-G(x,z,3,[15,4],5)+(N(x*.3,z*.3)*3+N(x*.9,z*.9)*1.2)*Math.min(1,G(x,z,1,[-11,-10],80)+G(x,z,1,[15,4],40))*(1-G(x,z,1,[15,4],6))+N(x*.6,z*.6)*.3*Math.min(1,in_/4)}
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function add(g,c,x,y,z){const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m);return m}
+const box=(w,h,d,c,x,z,y)=>add(new THREE.BoxGeometry(w,h,d),c,x,(y??Math.max(H(x,z),0))+h/2,z);
+const g=new THREE.PlaneGeometry(62,62,220,220);g.rotateX(-Math.PI/2);
+const p=g.attributes.position,col=[],c=new THREE.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);const des=Math.hypot(x-12,z+13)+Math.sin(x*.7+z*.5)*1.5<13;
+c.set(h<.7?0xe6d39a:des?0xd9a95b:h<3?0x6fa552:h<6.5?0x477a43:0x9a9488);c.offsetHSL(0,0,N(x*1.7,z*1.7)*.09+N(x*.4,z*.4)*.07);col.push(c.r,c.g,c.b)}
+g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+const terr=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));terr.receiveShadow=true;S.add(terr);
+const alberi=new THREE.InstancedMesh(new THREE.ConeGeometry(.28,.8,6),M(0x2f5d34),900),o=new THREE.Object3D();let n=0;
+for(let i=0;i<9000&&n<900;i++){const x=(N(i*.77,3)+.5)*124%62-31,z=(N(5,i*.91)+.5)*137%62-31,h=H(x,z);
+if(h<1||h>6||Math.hypot(x-12,z+13)<15||(Math.abs(x)<18&&z>8)||Math.hypot(x-15,z-4)<3)continue;o.position.set(x,h+.35,z);o.scale.setScalar(.7+Math.abs(N(i,i))*1.2);o.updateMatrix();alberi.setMatrixAt(n++,o.matrix)}
+alberi.count=n;alberi.castShadow=true;S.add(alberi);
+const mare=add(new THREE.BoxGeometry(72,1.4,62),0x1f6f93,4,-.7,0);mare.material.roughness=.35;
+const water=(x,z,r,y)=>add(new THREE.CylinderGeometry(r,r,.8,24),0x55c4e0,x,y,z);
+water(15,4,2.2,4);water(21,10,1.8,H(21,10));
+function line(pts,color){const v=[];for(let k=1;k<pts.length;k++)for(let i=0;i<=20;i++){const x=pts[k-1][0]+(pts[k][0]-pts[k-1][0])*i/20,z=pts[k-1][1]+(pts[k][1]-pts[k-1][1])*i/20;v.push(new THREE.Vector3(x,Math.max(H(x,z),0)+.5,z))}
+S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color})))}
+line([[15,4],[21,10]],0x55c4e0);
+const rotori=[];
+function turbina(x,z){const y=Math.max(H(x,z),0);add(new THREE.CylinderGeometry(.15,.3,6),0xffffff,x,y+3,z);
+const r=new THREE.Group();r.position.set(x-.4,y+6,z);for(let i=0;i<3;i++){const a=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(.15,2.6,.35),M(0xffffff));b.position.y=1.3;a.add(b);a.rotation.x=i*2.094;r.add(a)}S.add(r);rotori.push(r)}
+[-10,-4,2,8].forEach(z=>turbina(35.5,z));[[-15,-11],[-11,-10],[-7,-9],[-12,-14]].forEach(a=>turbina(...a));
+// termodinamico: specchi e torre
+box(.8,5,.8,0xf1e9dc,11,-13);add(new THREE.SphereGeometry(.8),0xffb020,11,H(11,-13)+5.4,-13);
+for(const [r,n] of [[2.5,10],[4,16],[5.5,22]])for(let i=0;i<n;i++){const a=i/n*6.283,x=11+r*Math.cos(a),z=-13+r*Math.sin(a),m=box(.8,.08,.5,0xbfe3f5,x,z,H(x,z)+.4);m.lookAt(11,H(11,-13)+12,-13);m.rotateX(Math.PI/2)}
+// città e batterie
+// città: strade, sentieri, palazzi
+function strada(pts,w,col){const v=[];for(let i=1;i<pts.length;i++)for(let j=0;j<=12;j++){const x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/12,z=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/12;v.push(new THREE.Vector3(x,Math.max(H(x,z),0)+.12,z))}
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),90,w,5),col,0,0,0)}
+const vie=[[[0,12.6],[-.4,15],[.3,18],[0,22]],[[-7,17],[-3,16.2],[2,17.2],[7,16.5]],[[-4.5,14],[-5.5,18],[-2,20.8],[3,21],[5.8,18.8],[4.8,14],[0,12.8],[-4.5,14]]];
+vie.forEach(v=>strada(v,.22,0x55595e));
+strada([[7,16.5],[11,16],[15.5,14]],.22,0x55595e);
+[[[-7,17],[-8,11.5]],[[4.8,14],[9,10]],[[15.5,14],[21,11]],[[8,-7],[11,-11]],[[-10,-7],[-15,-11],[-12,-14]],[[-5.5,18],[-13,18],[-21,11]]].forEach(v=>strada(v,.1,0xc9a66b));
+const vicino=(x,z)=>vie.some(v=>v.some((b,i)=>{if(!i)return 0;const a=v[i-1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<.75}));
+const tinte=[0xf1e9dc,0xd98f6a,0xe8c877,0xa9bfcf,0xffffff,0x8fa7a0,0xc96f5a];
+for(let i=-7;i<=7;i++)for(let j=-5;j<=5;j++){const x=i*1.15+N(i*3.1,j*1.7)*.6,z=17.2+j*1.1+N(j*2.3,i*4.1)*.6,d=Math.hypot(x/7.6,(z-17.2)/5.2);
+if(d>1+N(x*.5,z*.5)*.55||vicino(x,z)||H(x,z)<.6)continue;
+const q=N(i*7.3,j*5.9)+.5,col=tinte[Math.abs(i*3+j*5)%7],y=Math.max(H(x,z),0)-.1;
+if(d<.42&&q>.35){const h=2+q*2.6;if(q>.65){add(new THREE.CylinderGeometry(.38,.42,h,12),0x8fc1d9,x,y+h/2,z)}else{box(.8,h*.7,.8,col,x,z,y);box(.52,h*.35,.52,col,x,z,y+h*.7)}}
+else if(d<.72){const h=.9+q*1.3;box(.6+q*.25,h,.85-q*.2,col,x,z,y);box(.5,.1,.5,0x1f3f8f,x,z,y+h)}
+else if(q>.25){const h=.4+q*.3;box(.6,h,.55,col,x,z,y);add(new THREE.ConeGeometry(.52,.4,4),0xa5452f,x,y+h+.2,z).rotation.y=Math.PI/4}}
+for(let i=0;i<4;i++)box(.8,1,1.6,0xe8a13a,14+i*1.1,14);
+const anim=[],V3=(x,y,z)=>new THREE.Vector3(x,y,z),su=(x,z,k)=>V3(x,Math.max(H(x,z),0)+k,z);
+const tubo=(cur,rad,col)=>add(new THREE.TubeGeometry(cur,80,rad,6),col,0,0,0);
+const muovi=(m,cur,v,f0,ping)=>anim.push(t=>{let u=(t*v+f0)%(ping?2:1);if(u>1)u=2-u;m.position.copy(cur.getPointAt(u));const d=cur.getTangentAt(u);m.rotation.y=Math.atan2(-d.z,d.x)});
+const cur=a=>new THREE.CatmullRomCurve3(a);
+function campiona(pts,k){const v=[];for(let i=1;i<pts.length;i++)for(let j=0;j<12;j++){const x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*j/12,z=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*j/12;v.push(su(x,z,k))}v.push(su(...pts[pts.length-1],k));return v}
+// elettrodotti verso l'accumulo, con impulsi di energia
+[[[35.5,8],[24,15],[15.5,14]],[[-11,-10],[-9,5],[-2,11.5],[15.5,14]],[[11,-13],[11,2],[15.5,14]],[[21,10],[16,14],[15.5,14]],[[15.5,14],[10,18],[5,17]]].forEach(a=>{const q=cur(campiona(a,.9));tubo(q,.07,0xffd23f);
+for(let i=0;i<3;i++){const m=add(new THREE.SphereGeometry(.28,8,8),0xfff27a,0,0,0);m.material.emissive.set(0xffc400);muovi(m,q,.00012,i/3)}});
+box(5,.25,3,0x777777,15.6,14);
+// diga, cascata
+const diga=box(4,1.8,.6,0xc9c6bd,16.8,5.8,3.2);diga.rotation.y=Math.PI/4;
+const salto=cur([V3(16.9,4.8,5.9),V3(17.4,4.5,6.4),su(18,7,.5),su(19.5,8.5,.35),su(21,10,.4)]);
+tubo(salto,.35,0xbfeaf7);
+for(let i=0;i<24;i++){const m=add(new THREE.SphereGeometry(.22,6,6),0xffffff,0,0,0);muovi(m,salto,.0004,i/24)}
+box(1.4,1.1,1.4,0xf1e9dc,22.5,10);
+// funivie
+[[[-8,11.5],[-10,-7]],[[9,10],[13,2]]].forEach(([a,b],n)=>{const pts=[];for(let i=0;i<=8;i++){const x=a[0]+(b[0]-a[0])*i/8,z=a[1]+(b[1]-a[1])*i/8,y0=H(...a)+1.6,y1=H(...b)+1.6;pts.push(V3(x,Math.max(y0+(y1-y0)*i/8,H(x,z)+1.9),z));if(i%2==0){const h=pts[i].y-Math.max(H(x,z),0);box(.22,h,.22,0x555b60,x,z)}}
+const q=cur(pts);tubo(q,.04,0x222222);[a,b].forEach(p=>box(1.5,1,1.5,0x8c3b2e,p[0],p[1]));
+for(let i=0;i<3;i++){const c=new THREE.Group(),k=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.7),M(0xe23b2e)),h=new THREE.Mesh(new THREE.BoxGeometry(.08,.6,.08),M(0x222222));k.position.y=-.8;h.position.y=-.25;k.castShadow=true;c.add(k,h);S.add(c);muovi(c,q,.00006,i*.66+n*.3,1)}});
+// ferrovia e treno
+const via=cur(campiona([[0,11],[-4,2],[0,-6],[8,-7]],.35));tubo(via,.16,0x4a4038);
+for(let i=0;i<5;i++){const c=new THREE.Group(),k=new THREE.Mesh(new THREE.BoxGeometry(1.25,.7,.75),M(i==0||i==4?0xd9483b:0xf4f4f4)),f=new THREE.Mesh(new THREE.BoxGeometry(1,.22,.78),M(0x1d3c52));k.position.y=.55;f.position.y=.65;k.castShadow=true;c.add(k,f);S.add(c);muovi(c,via,.00007,i*.058,1)}
+const info=[['Tutta l’isola','Un modello concettuale: integra più fonti, accumulo, rete elettrica (linee gialle) e mobilità. Non è in scala.',3,0,75],
+['Eolico offshore','Turbine in mare, a est, dove il vento è più costante. Limiti: costi di installazione e manutenzione, impatto sulla fauna.',35,-1,30],
+['Eolico a terra','Turbine sul monte a nord-ovest. Limiti: produzione variabile, rumore e impatto sul paesaggio.',-11,-10,30],
+['Idroelettrico','La diga trattiene il lago sul monte a est: l’acqua scende dalla cascata e alimenta una turbina più in basso. Con elettricità in eccesso l’acqua viene ripompata in alto e fa da accumulo, con qualche perdita.',17,6,28],
+['Solare termodinamico','Nel deserto gli specchi concentrano la luce sulla torre: il calore produce vapore e muove una turbina. Il calore accumulato in sali fusi permette di produrre anche dopo il tramonto.',11,-13,26],
+['Città','50.000 abitanti, a sud: centro con palazzi alti, quartieri e case. Edifici isolati, luci LED e pannelli sui tetti.',0,17,24],
+['Mobilità','Treno elettrico tra la città e il nord dell’isola e due funivie dalla città ai monti; per i brevi tragitti si va a piedi o in bici.',0,1,45],['Centrale di accumulo','Le linee gialle portano qui l’energia di tutti gli impianti. Le batterie (blocchi arancioni) la conservano e la distribuiscono alla città quando serve.',15.5,14,22]];
+let th=0,ph=.75,d=75,tx=3,tz=0;
+const B=document.getElementById('b'),T=document.getElementById('t');
+function sel(i){const n=info[i];T.textContent=n[1];tx=n[2];tz=n[3];d=n[4];[...B.children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i))}
+info.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n[0];b.onclick=()=>sel(i);B.appendChild(b)});sel(0);
+const pts=new Map();let gap=0;
+const zoom=k=>d=Math.min(110,Math.max(12,d*k));
+V.onpointerdown=e=>{pts.set(e.pointerId,e);V.setPointerCapture(e.pointerId);gap=0};
+V.onpointerup=V.onpointercancel=e=>pts.delete(e.pointerId);
+V.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);
+if(pts.size==1){th-=(e.clientX-o.clientX)*.008;ph=Math.min(1.45,Math.max(.15,ph+(e.clientY-o.clientY)*.006))}
+else{const[a,b]=[...pts.values()],n=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap)zoom(gap/n);gap=n}};
+V.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.08:.93)},{passive:false});
+new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(V);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function f(t){if(!still){rotori.forEach(r=>r.rotation.x=t*.002||0);anim.forEach(f=>f(t||0))}
+const k=Math.max(1,1/C.aspect)*d;C.position.set(tx+k*Math.sin(ph)*Math.sin(th),k*Math.cos(ph),tz+k*Math.sin(ph)*Math.cos(th));C.lookAt(tx,1,tz);R.render(S,C);requestAnimationFrame(f)})(0);
+</script></body></html>
